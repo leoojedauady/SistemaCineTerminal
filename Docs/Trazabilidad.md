@@ -3,7 +3,7 @@
 Referencias de alcance: Instrucciones Entrega 2 (3 páginas), Propuesta del
 Equipo 5 (6 páginas) y ERS versión 1.0 (15 páginas). La tabla sigue la
 numeración de la sección 3.2 del ERS. **CSV** indica funcionalidad disponible
-en este corte con el almacenamiento provisional. **Parcial** indica
+en este corte con almacenamiento en CSV. **Parcial** indica
 un comportamiento disponible y condiciones del ERS aún por validar.
 **Pendiente** identifica operaciones de la siguiente etapa.
 
@@ -28,9 +28,9 @@ un comportamiento disponible y condiciones del ERS aún por validar.
 | RF-15 Eliminar función sin historial | Pendiente | Funcion y Compra se vinculan por ID; extender RepositorioCatalogo | Caso futuro: eliminar función sin folios, rechazar otra con compra cancelada. Sin ejecución. |
 | RF-16 Disponibilidad para trabajador | Pendiente | Disponibilidad y VentaServicio como base para una consulta autenticada | Caso futuro: consultar en taquilla una sala de 32 lugares con 2 ocupados, obtener 30 libres y mapa. Sin ejecución para el rol de trabajador. |
 | RF-17 Impedir doble venta concurrente | Parcial | RepositorioCompras, AlmacenCsv, VentaServicio | JUnit: dos hilos de una instancia, un ganador; segunda apertura simultánea se rechaza. Caso futuro: terminales independientes compiten en el servidor; exactamente un ganador por ronda. |
-| RF-18 Venta múltiple atómica | Parcial | RepositorioCompras, AlmacenCsv, ArchivoCsv, Compra | JUnit: solicitud A1,A2 falla si A2 se adjudicó antes y no ocupa A1 ni deja folio. Caso futuro: inducir fallo JDBC durante la inserción y verificar rollback. |
+| RF-18 Venta múltiple atómica | Parcial | RepositorioCompras, AlmacenCsv, ArchivoCsv, Compra | JUnit: solicitud A1,A2 falla si A2 se adjudicó antes y no ocupa A1 ni deja folio. Caso futuro: inducir un fallo de escritura en el CSV y verificar que no queden asientos ni folio parciales. |
 | RF-19 Hash y sal | CSV | Main, Clave, Trabajador, PersonalServicio, RepositorioTrabajadores, AlmacenCsv | JUnit: misma contraseña para dos cuentas genera sales y hashes distintos; el CSV no contiene la contraseña del fixture. |
-| RF-20 Conservar información | Parcial | Main, AlmacenCsv, ArchivoCsv y los tres repositorios | Consola: el CSV conserva compras y asientos mientras dura la sesión y se elimina al salir. JUnit: IDs de películas y folios persisten. Queda migración a BD y verificación integral de las operaciones administrativas pendientes. |
+| RF-20 Conservar información | Parcial | Main, AlmacenCsv, ArchivoCsv y los tres repositorios | Consola: el CSV conserva compras y asientos mientras dura la sesión y se elimina al salir. JUnit: IDs de películas y folios persisten. Queda conservar los datos entre ejecuciones y la verificación integral de las operaciones administrativas pendientes. |
 
 Todos los tipos de producción del UML aparecen en la matriz. Los vínculos
 que afectan a RF pendientes denotan piezas existentes donde continuar,
@@ -52,5 +52,5 @@ se desarrollan en la vista 3.
 Verificación de este corte en Windows con JDK 21 y Maven 3.9.11:
 `mvn clean test` completó las 22 ejecuciones, con 0 fallos,
 0 errores y 0 omitidas. Se ejecutó Main en la terminal para verificar la compra, la consulta y el registro en taquilla durante una sesión. Un segundo arranque comprobó que los datos se reinician.
-La futura validación de PostgreSQL, la ejecución en Ubuntu y las mediciones de
+La ejecución en Ubuntu y las mediciones de
 rendimiento del ERS quedan pendientes.

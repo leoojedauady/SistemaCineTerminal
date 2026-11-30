@@ -11,10 +11,10 @@ el cálculo del importe y la confirmación de compra. El trabajador puede inicia
 y cerrar sesión, consultar una compra por folio y registrar películas.
 
 Se cubren **10 de los 20 requisitos funcionales** en el alcance del prototipo.
-Otros tres tienen cobertura parcial y siete están pendientes. Los datos de
-demostración se generan en CSV para cada ejecución, lo que permite revisar
-compras y altas durante la misma sesión. Los repositorios permiten sustituir
-ese almacenamiento por PostgreSQL en una etapa posterior.
+Otros tres tienen cobertura parcial y siete están pendientes. La base de datos
+del sistema se maneja en archivos CSV. En este prototipo, los datos de
+demostración se generan para cada ejecución, lo que permite revisar compras y
+altas durante la misma sesión.
 
 ## Responsabilidades y continuación
 
@@ -24,7 +24,7 @@ responsabilidades compartidas.
 
 | Integrante | Avance del módulo en esta entrega | Trabajo de la siguiente etapa |
 | --- | --- | --- |
-| Domínguez Franco César Adrián | Repositorios desacoplados y lectura y escritura de datos temporales en CSV. | Elaborar el diagrama entidad-relación y el esquema. Implementar la conexión y los repositorios PostgreSQL con JDBC. |
+| Domínguez Franco César Adrián | Repositorios desacoplados y lectura y escritura de datos temporales en CSV. | Definir la estructura final de los archivos CSV y conservar los datos entre ejecuciones. |
 | Ek May Víctor Saúl | Alta de películas y modelo de funciones para la cartelera. | Agregar baja lógica, registro y consulta de funciones, cálculo de término, control de empalmes y eliminación protegida. |
 | Lizama Solís Edrei Enrique | Mapa, selección y cálculo del importe, compra del cliente, folios y boletos. | Completar venta y disponibilidad en mostrador y validar la compra atómica ante solicitudes simultáneas. |
 | Ojeda Vales Leonardo | Menús, cartelera, validación de entradas y acceso de trabajador con contraseña protegida mediante hash y sal. | Conectar las nuevas opciones de trabajador y verificar la autorización de cada operación. |
