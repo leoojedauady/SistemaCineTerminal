@@ -19,7 +19,10 @@ import java.time.format.*;
 import java.util.List;
 import java.util.Scanner;
 
-/** Menús en español. Las consultas y escrituras se realizan mediante los servicios. */
+/**
+ * Menús en español. Las consultas y escrituras se realizan mediante los
+ * servicios.
+ */
 public final class MenuCine {
     private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm");
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/uuuu")
@@ -33,14 +36,15 @@ public final class MenuCine {
 
     /**
      * Conecta la consola con los servicios.
-     * @param entrada lector para las entradas de menú
-     * @param salida salida de texto
+     * 
+     * @param entrada  lector para las entradas de menú
+     * @param salida   salida de texto
      * @param terminal consola que permite ocultar la contraseña, si está disponible
-     * @param ventas servicio de clientes
+     * @param ventas   servicio de clientes
      * @param personal servicio de trabajadores
      */
     public MenuCine(Scanner entrada, PrintWriter salida, Console terminal,
-                    VentaServicio ventas, PersonalServicio personal) {
+            VentaServicio ventas, PersonalServicio personal) {
         this.entrada = entrada;
         this.salida = salida;
         this.terminal = terminal;
@@ -124,7 +128,10 @@ public final class MenuCine {
         }
     }
 
-    /** Muestra el mapa, valida la selección y solicita permiso antes de registrar la compra. */
+    /**
+     * Muestra el mapa, valida la selección y solicita permiso antes de registrar la
+     * compra.
+     */
     private void flujoCompra(long funcionId, boolean taquilla) {
         while (true) {
             mapa(taquilla ? personal.disponibilidad(funcionId) : ventas.mapa(funcionId), List.of());
@@ -135,7 +142,8 @@ public final class MenuCine {
 
             Seleccion seleccion;
             try {
-                seleccion = taquilla ? personal.seleccionar(funcionId, asientos) : ventas.seleccionar(funcionId, asientos);
+                seleccion = taquilla ? personal.seleccionar(funcionId, asientos)
+                        : ventas.seleccionar(funcionId, asientos);
             } catch (IllegalArgumentException e) {
                 salida.println(e.getMessage());
                 continue;
@@ -160,7 +168,9 @@ public final class MenuCine {
         }
     }
 
-    /** Abre el menú autenticado y cierra la sesión incluso si termina la entrada. */
+    /**
+     * Abre el menú autenticado y cierra la sesión incluso si termina la entrada.
+     */
     private void trabajador() {
         String usuario = leer("Usuario (0 para regresar): ");
         if (usuario == null || usuario.equals("0")) {
@@ -193,6 +203,7 @@ public final class MenuCine {
             separar("MENÚ DE TRABAJADOR");
             salida.println("1. Vender boletos");
             salida.println("2. Consultar compra por folio");
+            salida.println("3. Cancelar compra");
             salida.println("4. Registrar película");
             salida.println("5. Dar de baja película");
             salida.println("6. Registrar función");
@@ -208,6 +219,7 @@ public final class MenuCine {
                 switch (opcion) {
                     case "1" -> vender();
                     case "2" -> consultar();
+                    case "3" -> cancelar();
                     case "4" -> registrarPelicula();
                     case "5" -> baja();
                     case "6" -> programar();
@@ -232,12 +244,25 @@ public final class MenuCine {
         }
         while (true) {
             long id = identificador("Función");
-            if (id == 0) return;
+            if (id == 0)
+                return;
             if (funciones.stream().anyMatch(f -> f.id() == id)) {
                 flujoCompra(id, true);
                 return;
             }
             salida.println("La función no está en la lista. Elige un identificador válido.");
+        }
+    }
+
+    private void cancelar() {
+        long folio = identificador("Folio");
+        if (folio == 0)
+            return;
+        Boleto boleto = personal.consultar(folio);
+        imprimirBoleto(boleto, true);
+        if (confirmacion("¿Cancelar toda la compra?")) {
+            Compra c = personal.cancelar(folio);
+            linea("Folio " + c.folio() + " cancelado. Asientos liberados: " + String.join(", ", c.asientos()));
         }
     }
 
@@ -250,23 +275,31 @@ public final class MenuCine {
     }
 
     private void mostrarPeliculas() {
-        for (Pelicula p : personal.peliculasActivas()) linea(p.id() + ". " + p.titulo());
+        for (Pelicula p : personal.peliculasActivas())
+            linea(p.id() + ". " + p.titulo());
     }
 
     private void programar() {
         mostrarPeliculas();
         long pelicula = identificador("Película");
-        if (pelicula == 0) return;
-        for (Sala sala : personal.salas()) salida.println("Sala " + sala.numero());
+        if (pelicula == 0)
+            return;
+        for (Sala sala : personal.salas())
+            salida.println("Sala " + sala.numero());
         long sala = identificador("Sala");
-        if (sala == 0) return;
-        if (sala > Integer.MAX_VALUE) throw new IllegalArgumentException("Sala fuera de rango. Elige otra.");
+        if (sala == 0)
+            return;
+        if (sala > Integer.MAX_VALUE)
+            throw new IllegalArgumentException("Sala fuera de rango. Elige otra.");
         LocalDate fecha = pedirFecha();
-        if (fecha == null) return;
+        if (fecha == null)
+            return;
         String hora = leer("Hora (HH:mm, 0 para regresar): ");
-        if (hora == null || hora.equals("0")) return;
+        if (hora == null || hora.equals("0"))
+            return;
         String precio = leer("Precio (ej. 70.00, 0 para regresar): ");
-        if (precio == null || precio.equals("0")) return;
+        if (precio == null || precio.equals("0"))
+            return;
         if (!hora.matches("[0-9]{2}:[0-9]{2}")) {
             throw new IllegalArgumentException("Hora inválida. Usa HH:mm.");
         }
@@ -280,15 +313,18 @@ public final class MenuCine {
 
     private LocalDate pedirFecha() {
         String texto = leer("Fecha (dd/mm/aaaa, 0 para regresar): ");
-        if (texto == null || texto.equals("0")) return null;
+        if (texto == null || texto.equals("0"))
+            return null;
         return LocalDate.parse(texto, FECHA);
     }
 
     private void consultarFunciones() {
         LocalDate fecha = pedirFecha();
-        if (fecha == null) return;
+        if (fecha == null)
+            return;
         List<Disponibilidad> funciones = personal.funciones(fecha);
-        if (funciones.isEmpty()) salida.println("No hay funciones registradas para esa fecha");
+        if (funciones.isEmpty())
+            salida.println("No hay funciones registradas para esa fecha");
         for (Disponibilidad v : funciones) {
             Funcion f = v.funcion();
             linea(f.id() + ". " + f.pelicula().titulo());
@@ -308,7 +344,8 @@ public final class MenuCine {
 
     private void disponibilidad() {
         long id = identificador("Función");
-        if (id == 0) return;
+        if (id == 0)
+            return;
         Disponibilidad v = personal.disponibilidad(id);
         mapa(v, List.of());
         salida.printf("Total: %d | Ocupados: %d | Disponibles: %d%n",
@@ -317,9 +354,11 @@ public final class MenuCine {
 
     private long identificador(String nombre) {
         String texto = leer(nombre + " (0 para regresar): ");
-        if (texto == null || texto.equals("0")) return 0;
+        if (texto == null || texto.equals("0"))
+            return 0;
         long id = Long.parseLong(texto);
-        if (id < 1) throw new IllegalArgumentException("Identificador inválido. Escribe un entero positivo.");
+        if (id < 1)
+            throw new IllegalArgumentException("Identificador inválido. Escribe un entero positivo.");
         return id;
     }
 
@@ -364,8 +403,9 @@ public final class MenuCine {
             salida.print(fila + " ");
             for (int columna = 1; columna <= sala.columnas(); columna++) {
                 String asiento = String.valueOf(fila) + columna;
-                String marca = !sala.contiene(asiento) ? "   " : vista.ocupados().contains(asiento) ? "[X]"
-                        : seleccion.contains(asiento) ? "[*]" : "[ ]";
+                String marca = !sala.contiene(asiento) ? "   "
+                        : vista.ocupados().contains(asiento) ? "[X]"
+                                : seleccion.contains(asiento) ? "[*]" : "[ ]";
                 salida.print(marca);
             }
             salida.println();
@@ -420,7 +460,8 @@ public final class MenuCine {
     }
 
     private void linea(String texto) {
-        if (texto == null || texto.isBlank()) texto = "Error de operación. Revisa los datos y reintenta.";
+        if (texto == null || texto.isBlank())
+            texto = "Error de operación. Revisa los datos y reintenta.";
         for (String parte : texto.split("\\R", -1)) {
             for (int i = 0; i < parte.length(); i += 80) {
                 salida.println(parte.substring(i, Math.min(i + 80, parte.length())));

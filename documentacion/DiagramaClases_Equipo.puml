@@ -1,0 +1,177 @@
+@startuml 01-modelo
+!pragma layout smetana
+title Modelo de dominio • Equipo 5
+skinparam classAttributeIconSize 0
+hide empty methods
+class Pelicula <<record>> {
+ id: long
+ titulo: String
+ duracion: int
+ clasificacion: String
+ activa: boolean
+}
+class Sala <<record>> {
+ numero: int
+ filas: int
+ columnas: int
+ asientos: Set<String>
+ +contiene(asiento): boolean
+}
+class Funcion <<record>> {
+ id: long
+ inicio: LocalDateTime
+ fin: LocalDateTime
+ precio: BigDecimal
+}
+class Compra <<record>> {
+ folio: long
+ funcionId: long
+ fecha: LocalDateTime
+ asientos: List<String>
+ precio: BigDecimal
+ vigente: boolean
+ +total(): BigDecimal
+}
+class Boleto <<record>>
+class Seleccion <<record>> {
+ asientos: List<String>
+ +total(): BigDecimal
+}
+class Disponibilidad <<record>> {
+ ocupados: Set<String>
+ +libres(): int
+}
+class Trabajador <<record>> {
+ usuario: String
+ sal: String
+ hash: String
+}
+Funcion --> "1" Pelicula
+Funcion --> "1" Sala
+Compra ..> Funcion : funcionId
+Boleto --> "1" Compra
+Boleto --> "1" Funcion
+Seleccion --> "1" Disponibilidad
+Disponibilidad --> "1" Funcion
+@enduml
+
+@startuml 02-servicios
+!pragma layout smetana
+title Aplicación, menús y servicios • Equipo 5
+skinparam classAttributeIconSize 0
+hide empty members
+package app {
+ class Main {
+  +main(args): void
+ }
+}
+package consola {
+ class MenuCine {
+  +ejecutar(): void
+ }
+}
+package servicio {
+ class VentaServicio {
+  +cartelera(): List
+  +mapa(id): Disponibilidad
+  +seleccionar(id, texto): Seleccion
+  +confirmar(seleccion): Boleto
+ }
+ class PersonalServicio {
+  -usuarioActivo: String
+  +entrar(usuario, clave): void
+  +salir(): void
+  +consultar(folio): Boleto
+  +cancelar(folio): Compra
+  +registrarPelicula(...): Pelicula
+  +baja(id): Pelicula
+  +registrarFuncion(...): Funcion
+  +funciones(fecha): List
+  +eliminar(id): void
+  +disponibilidad(id): Disponibilidad
+  +confirmar(seleccion): Boleto
+ }
+}
+package persistencia {
+ interface RepositorioCatalogo
+ interface RepositorioCompras
+ interface RepositorioTrabajadores
+ class AlmacenCsv
+}
+package seguridad {
+ class Clave
+}
+package validacion {
+ class SeleccionAsientos
+}
+Main ..> MenuCine : inicia
+Main ..> AlmacenCsv : configura
+MenuCine --> VentaServicio
+MenuCine --> PersonalServicio
+PersonalServicio --> VentaServicio
+PersonalServicio --> RepositorioCatalogo
+PersonalServicio --> RepositorioTrabajadores
+PersonalServicio ..> Clave
+VentaServicio --> RepositorioCatalogo
+VentaServicio --> RepositorioCompras
+VentaServicio ..> SeleccionAsientos
+@enduml
+
+@startuml 03-persistencia
+!pragma layout smetana
+title Persistencia compartida • Equipo 5
+skinparam classAttributeIconSize 0
+hide empty members
+interface RepositorioCatalogo {
+ +vistas(): List
+ +agregarPelicula(...): Pelicula
+ +baja(id): Pelicula
+ +agregarFuncion(...): Funcion
+ +eliminar(id): void
+}
+interface RepositorioCompras {
+ +boleto(folio): Optional
+ +registrar(funcion, asientos, reloj): long
+ +cancelar(folio): Compra
+}
+interface RepositorioTrabajadores {
+ +buscarTrabajador(usuario): Optional
+}
+class AlmacenCsv {
+ -ruta: Path
+ -auxiliar: Path
+ -turno: ReentrantLock
+ +inicializar(...): void
+ -bajoBloqueo(...): T
+}
+class Instantanea {
+ peliculas: Map
+ salas: Map
+ funciones: Map
+ compras: Map
+ trabajadores: Map
+ +leer(ruta): Instantanea
+ +serializar(): List
+ +empalme(...): Optional
+ +ocupados(id): Set
+}
+class ArchivoCsv {
+ +leer(ruta): List
+ +fila(valores): String
+ +guardar(ruta, filas): void
+}
+AlmacenCsv ..|> RepositorioCatalogo
+AlmacenCsv ..|> RepositorioCompras
+AlmacenCsv ..|> RepositorioTrabajadores
+AlmacenCsv ..> Instantanea : valida y transforma
+AlmacenCsv ..> ArchivoCsv : publica
+Instantanea ..> ArchivoCsv : interpreta filas
+note bottom of AlmacenCsv
+ Bloquea el auxiliar .lock por operación.
+ Relee el estado antes de escribir.
+end note
+note bottom of ArchivoCsv
+ Temporal del mismo directorio.
+ Validación, force y reemplazo atómico.
+end note
+@enduml
