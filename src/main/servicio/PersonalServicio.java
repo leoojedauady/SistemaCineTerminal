@@ -1,15 +1,18 @@
 package servicio;
 
-import modelo.Boleto;
-import modelo.Pelicula;
-import modelo.Trabajador;
+import modelo.*;
+import java.util.List;
+import java.util.Comparator;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import persistencia.RepositorioCatalogo;
 import persistencia.RepositorioTrabajadores;
 import seguridad.Clave;
 
 import java.util.Arrays;
 
-/** Sesión de trabajador y operaciones autorizadas del avance. */
+/** Sesión de trabajador y operaciones autorizadas de taquilla. */
 public final class PersonalServicio {
     private static final String CREDENCIAL_INVALIDA = "Usuario o contraseña incorrectos";
     private final RepositorioTrabajadores trabajadores;
@@ -83,6 +86,62 @@ public final class PersonalServicio {
             throw new IllegalArgumentException("Escribe título y clasificación, de 1 a 100 caracteres por campo.");
         }
         return catalogo.agregarPelicula(titulo.strip(), duracion, clasificacion.strip());
+    }
+
+    /**
+     * Da de baja una película.
+     * @param id identificador del registro
+     * @return resultado de la operación
+     */
+    public Pelicula baja(long id) {
+        exigirSesion();
+        return catalogo.baja(id);
+    }
+
+    /**
+     * Lista las películas disponibles para programar.
+     * @return resultado de la operación
+     */
+    public List<Pelicula> peliculasActivas() {
+        exigirSesion();
+        return catalogo.peliculas().stream().filter(Pelicula::activa).toList();
+    }
+
+    /**
+     * Lista las salas disponibles.
+     * @return resultado de la operación
+     */
+    public List<Sala> salas() {
+        exigirSesion();
+        return catalogo.salas();
+    }
+
+    /**
+     * Programa una función.
+     * @param id identificador del registro
+     * @param sala número de sala
+     * @param inicio fecha y hora de inicio
+     * @param precio precio por asiento con dos decimales
+     * @return resultado de la operación
+     */
+    public Funcion registrarFuncion(long id, int sala, LocalDateTime inicio, BigDecimal precio) {
+        exigirSesion();
+        if (precio.signum() <= 0 || precio.scale() != 2 || precio.precision() > 12) {
+            throw new IllegalArgumentException("Indica un precio positivo de hasta 10 enteros y dos decimales.");
+        }
+        return catalogo.agregarFuncion(id, sala, inicio, precio);
+    }
+
+    /**
+     * Consulta las funciones del día indicado.
+     * @param fecha fecha consultada
+     * @return resultado de la operación
+     */
+    public List<Disponibilidad> funciones(LocalDate fecha) {
+        exigirSesion();
+        return catalogo.vistas().stream().filter(v -> v.funcion().inicio().toLocalDate().equals(fecha))
+                .sorted(Comparator.comparingInt((Disponibilidad v) -> v.funcion().sala().numero())
+                        .thenComparing(v -> v.funcion().inicio())).toList();
     }
 
     private void exigirSesion() {
