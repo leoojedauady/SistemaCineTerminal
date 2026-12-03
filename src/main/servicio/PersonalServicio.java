@@ -88,6 +88,48 @@ public final class PersonalServicio {
         return catalogo.agregarPelicula(titulo.strip(), duracion, clasificacion.strip());
     }
 
+     /**
+     * Lista funciones cuyo inicio todavía no pasó.
+     * @return resultado de la operación
+     */
+    public List<Funcion> funcionesEnVenta() {
+        exigirSesion();
+        return catalogo.funciones().stream().filter(f -> !f.inicio().isBefore(ventas.ahora()))
+                .sorted(Comparator.comparing(Funcion::inicio)).toList();
+    }
+
+    /**
+     * Consulta la ocupación de una función de cualquier fecha.
+     * @param id identificador del registro
+     * @return resultado de la operación
+     */
+    public Disponibilidad disponibilidad(long id) {
+        exigirSesion();
+        return ventas.mapaGeneral(id);
+    }
+
+    /**
+     * Prepara una selección de taquilla.
+     * @param id identificador del registro
+     * @param texto asientos separados por comas
+     * @return resultado de la operación
+     */
+    public Seleccion seleccionar(long id, String texto) {
+        exigirSesion();
+        return ventas.seleccionar(ventas.mapaGeneral(id), texto);
+    }
+
+    /**
+     * Vende boletos en taquilla.
+     * @param id identificador del registro
+     * @param texto asientos separados por comas
+     * @return resultado de la operación
+     */
+    public Boleto confirmar(long id, String texto) {
+        exigirSesion();
+        return ventas.confirmar(ventas.mapaGeneral(id).funcion(), texto);
+    }
+
     /**
      * Da de baja una película.
      * @param id identificador del registro
@@ -142,6 +184,16 @@ public final class PersonalServicio {
         return catalogo.vistas().stream().filter(v -> v.funcion().inicio().toLocalDate().equals(fecha))
                 .sorted(Comparator.comparingInt((Disponibilidad v) -> v.funcion().sala().numero())
                         .thenComparing(v -> v.funcion().inicio())).toList();
+    }
+
+      /**
+     * Confirma la selección que se mostró en el resumen de taquilla.
+     * @param seleccion resumen mostrado
+     * @return boleto registrado
+     */
+    public Boleto confirmar(Seleccion seleccion) {
+        exigirSesion();
+        return ventas.confirmar(seleccion.disponibilidad().funcion(), String.join(",", seleccion.asientos()));
     }
 
     private void exigirSesion() {
