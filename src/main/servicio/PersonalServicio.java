@@ -88,7 +88,7 @@ public final class PersonalServicio {
         return catalogo.agregarPelicula(titulo.strip(), duracion, clasificacion.strip());
     }
 
-     /**
+    /**
      * Lista funciones cuyo inicio todavía no pasó.
      * @return resultado de la operación
      */
@@ -186,7 +186,16 @@ public final class PersonalServicio {
                         .thenComparing(v -> v.funcion().inicio())).toList();
     }
 
-      /**
+    /**
+     * Elimina una función que no ha tenido compras.
+     * @param id identificador del registro
+     */
+    public void eliminar(long id) {
+        exigirSesion();
+        catalogo.eliminar(id);
+    }
+
+    /**
      * Confirma la selección que se mostró en el resumen de taquilla.
      * @param seleccion resumen mostrado
      * @return boleto registrado

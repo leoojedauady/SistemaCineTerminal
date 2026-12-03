@@ -17,6 +17,6 @@ public record Disponibilidad(Funcion funcion, Set<String> ocupados) {
      * @return capacidad de la sala menos lugares ocupados
      */
     public int libres() {
-          return funcion.sala().asientos().size() - ocupados.size();
+        return funcion.sala().asientos().size() - ocupados.size();
     }
 }
