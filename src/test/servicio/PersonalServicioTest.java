@@ -52,7 +52,7 @@ class PersonalServicioTest {
             personal.entrar(USUARIO, CONTRASENA.toCharArray());
             assertEquals(3, personal.registrarPelicula("Siguiente", 90, "A").id());
         }
-        assertTrue(Files.readString(carpeta.resolve("peliculas.csv")).contains("\"\"Luna\"\", otra vez"));
+        assertTrue(Files.readString(carpeta.resolve("cine.csv")).contains("\"\"Luna\"\", otra vez"));
     }
 
     @Test
@@ -70,12 +70,12 @@ class PersonalServicioTest {
         try (AlmacenCsv almacen = new AlmacenCsv(carpeta)) {
             PersonalServicio personal = personal(almacen);
             personal.entrar(USUARIO, CONTRASENA.toCharArray());
-            String anterior = Files.readString(carpeta.resolve("peliculas.csv"));
+            String anterior = Files.readString(carpeta.resolve("cine.csv"));
             assertThrows(IllegalArgumentException.class, () -> personal.registrarPelicula("A", 0, "B"));
             assertThrows(IllegalArgumentException.class, () -> personal.registrarPelicula("A", 601, "B"));
             assertThrows(IllegalArgumentException.class, () -> personal.registrarPelicula("", 90, "B"));
             assertThrows(IllegalArgumentException.class, () -> personal.registrarPelicula("A", 90, " "));
-            assertEquals(anterior, Files.readString(carpeta.resolve("peliculas.csv")));
+            assertEquals(anterior, Files.readString(carpeta.resolve("cine.csv")));
         }
     }
 
@@ -114,7 +114,7 @@ class PersonalServicioTest {
             assertNotEquals(persistido.sal(), otro.sal());
             assertNotEquals(persistido.hash(), otro.hash());
         }
-        assertFalse(Files.readString(carpeta.resolve("trabajadores.csv")).contains(CONTRASENA));
+        assertFalse(Files.readString(carpeta.resolve("cine.csv")).contains(CONTRASENA));
     }
 
     private static PersonalServicio personal(AlmacenCsv almacen) {

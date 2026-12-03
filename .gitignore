@@ -1,3 +1,7 @@
 /target/
+/cine.csv
+/*.csv.lock
+/.*.tmp
 .idea/
 *.iml
+__pycache__/
