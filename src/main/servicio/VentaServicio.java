@@ -41,8 +41,8 @@ public final class VentaServicio {
     public List<Disponibilidad> cartelera() {
         LocalDate hoy = LocalDate.now(reloj);
         return catalogo.vistas().stream()
-+               .filter(v -> v.funcion().inicio().toLocalDate().equals(hoy))
-+               .sorted(Comparator.comparing(v -> v.funcion().inicio()))
+                .filter(v -> v.funcion().inicio().toLocalDate().equals(hoy))
+                .sorted(Comparator.comparing(v -> v.funcion().inicio()))
                 .toList();
     }
 
@@ -52,11 +52,9 @@ public final class VentaServicio {
      * @return proyección y lugares ocupados
      */
     public Disponibilidad mapa(long funcionId) {
-        return disponibilidad(funcionDeHoy(funcionId));
         Disponibilidad vista = mapaGeneral(funcionId);
         exigirHoy(vista.funcion());
         return vista;
-        
     }
 
     /**
@@ -66,8 +64,7 @@ public final class VentaServicio {
      * @return selección e importe calculable
      */
     public Seleccion seleccionar(long funcionId, String texto) {
-
-       return seleccionar(mapa(funcionId), texto);
+        return seleccionar(mapa(funcionId), texto);
     }
 
     Seleccion seleccionar(Disponibilidad disponibilidad, String texto) {
