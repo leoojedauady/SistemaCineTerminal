@@ -40,10 +40,9 @@ public final class VentaServicio {
      */
     public List<Disponibilidad> cartelera() {
         LocalDate hoy = LocalDate.now(reloj);
-        return catalogo.funciones().stream()
-                .filter(f -> f.inicio().toLocalDate().equals(hoy))
-                .sorted(Comparator.comparing(Funcion::inicio).thenComparingLong(Funcion::id))
-                .map(this::disponibilidad)
+        return catalogo.vistas().stream()
++               .filter(v -> v.funcion().inicio().toLocalDate().equals(hoy))
++               .sorted(Comparator.comparing(v -> v.funcion().inicio()))
                 .toList();
     }
 
@@ -54,6 +53,10 @@ public final class VentaServicio {
      */
     public Disponibilidad mapa(long funcionId) {
         return disponibilidad(funcionDeHoy(funcionId));
+        Disponibilidad vista = mapaGeneral(funcionId);
+        exigirHoy(vista.funcion());
+        return vista;
+        
     }
 
     /**
@@ -63,7 +66,11 @@ public final class VentaServicio {
      * @return selección e importe calculable
      */
     public Seleccion seleccionar(long funcionId, String texto) {
-        Disponibilidad disponibilidad = mapa(funcionId);
+
+       return seleccionar(mapa(funcionId), texto);
+    }
+
+    Seleccion seleccionar(Disponibilidad disponibilidad, String texto) {
         List<String> asientos = SeleccionAsientos.interpretar(texto, disponibilidad.funcion().sala());
         Set<String> ocupados = disponibilidad.ocupados();
         for (String asiento : asientos) {
@@ -81,9 +88,8 @@ public final class VentaServicio {
      * @return compra y función originales
      */
     Boleto leerBoleto(long folio) {
-        Compra compra = compras.buscar(folio).orElseThrow(() ->
+        return compras.boleto(folio).orElseThrow(() ->
                 new IllegalArgumentException("No existe una compra con el folio indicado"));
-        return new Boleto(funcion(compra.funcionId()), compra);
     }
 
     /**
@@ -94,7 +100,22 @@ public final class VentaServicio {
      * @return boleto reconstruido desde el almacenamiento
      */
     public Boleto confirmar(long funcionId, String texto) {
-        Funcion funcion = funcionDeHoy(funcionId);
+        Funcion funcion = mapa(funcionId).funcion();
+        return confirmar(funcion, texto);
+    }
+
+    /**
+     * Confirma la función y los lugares que se mostraron al cliente.
+     * @param seleccion resumen mostrado
+     * @return boleto de la compra registrada
+     */
+    public Boleto confirmar(Seleccion seleccion) {
+        Funcion funcion = seleccion.disponibilidad().funcion();
+        exigirHoy(funcion);
+        return confirmar(funcion, String.join(",", seleccion.asientos()));
+    }
+
+    Boleto confirmar(Funcion funcion, String texto) {
         List<String> asientos = SeleccionAsientos.interpretar(texto, funcion.sala());
         long folio = compras.registrar(funcion, asientos, reloj);
         try {
@@ -105,20 +126,22 @@ public final class VentaServicio {
         }
     }
 
-    private Funcion funcionDeHoy(long id) {
-        Funcion funcion = funcion(id);
+    private void exigirHoy(Funcion funcion) {
         if (!funcion.inicio().toLocalDate().equals(LocalDate.now(reloj))) {
             throw new IllegalArgumentException("La función no pertenece a la cartelera de hoy. Elige otra.");
         }
-        return funcion;
     }
 
-    private Funcion funcion(long id) {
-        return catalogo.funciones().stream().filter(f -> f.id() == id).findFirst()
+    Disponibilidad mapaGeneral(long id) {
+        return catalogo.vistas().stream().filter(v -> v.funcion().id() == id).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("La función no existe. Elige otra."));
     }
 
-    private Disponibilidad disponibilidad(Funcion funcion) {
-        return new Disponibilidad(funcion, compras.ocupados(funcion.id()));
+    java.time.LocalDateTime ahora() {
+        return java.time.LocalDateTime.now(reloj);
+    }
+
+    Compra cancelar(long folio) {
+        return compras.cancelar(folio);
     }
 }
