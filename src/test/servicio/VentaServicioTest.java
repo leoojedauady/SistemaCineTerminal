@@ -31,7 +31,7 @@ class VentaServicioTest {
 
     @BeforeEach
     void preparar() throws IOException {
-        AlmacenCsv.prepararDemo(carpeta, INICIO, new Trabajador("pruebas", "AA==", "AA=="));
+        AlmacenCsv.prepararDemo(carpeta, INICIO, seguridad.Clave.crear("pruebas", "ClavePrueba".toCharArray()));
     }
 
     @Test
@@ -117,10 +117,11 @@ class VentaServicioTest {
     }
 
     @Test
-    void mismoDirectorio_rechazaUnSegundoAlmacen() throws IOException {
-        try (AlmacenCsv primero = new AlmacenCsv(carpeta)) {
-            IOException error = assertThrows(IOException.class, () -> new AlmacenCsv(carpeta));
-            assertTrue(error.getMessage().contains("otra terminal"));
+    void mismoDirectorio_comparteElEstadoEntreInstancias() throws IOException {
+        try (AlmacenCsv primero = new AlmacenCsv(carpeta);
+             AlmacenCsv segundo = new AlmacenCsv(carpeta)) {
+            new VentaServicio(primero, primero, RELOJ).confirmar(1, "A1");
+            assertEquals(Set.of("A1"), segundo.ocupados(1));
         }
     }
 }

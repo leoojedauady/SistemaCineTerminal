@@ -1,14 +1,17 @@
 package persistencia;
 
-import modelo.Trabajador;
-import java.util.Optional;
+import modelo.*;
+import java.util.*;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDateTime;
 
-/** Puerto de lectura de credenciales del personal. */
+/** Operaciones de persistencia de trabajadores. */
 public interface RepositorioTrabajadores {
     /**
-     * Busca una cuenta por nombre.
-     * @param usuario nombre de acceso
-     * @return credencial si existe
+     * Busca la credencial de una cuenta.
+     * @param usuario nombre de la cuenta
+     * @return datos resultantes de la operación
      */
     Optional<Trabajador> buscarTrabajador(String usuario);
 }

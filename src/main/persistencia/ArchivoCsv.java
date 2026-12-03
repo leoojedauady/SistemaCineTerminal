@@ -1,62 +1,107 @@
 package persistencia;
 
 import java.io.IOException;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.nio.file.*;
+import java.util.*;
 
-/** Lee y reemplaza archivos CSV UTF-8 con campos entrecomillados en una sola línea. */
+/** Codifica filas CSV y publica una instantánea completa. */
 final class ArchivoCsv {
-    private static final Pattern CAMPO = Pattern.compile("\"((?:[^\"\\r\\n]|\"\")*)\"(,|$)");
-
     private ArchivoCsv() {}
 
-    static List<List<String>> leer(Path ruta, String cabecera) throws IOException {
-        List<String> lineas = Files.readAllLines(ruta, StandardCharsets.UTF_8);
-        if (lineas.isEmpty() || !lineas.getFirst().equals(cabecera)) {
-            throw new IOException("Cabecera CSV incorrecta: " + ruta.getFileName());
-        }
+    @FunctionalInterface
+    interface ControlEscritura {
+        void comprobar(boolean antesDePublicar) throws IOException;
+    }
 
-        int columnas = cabecera.split(",").length;
-        List<List<String>> registros = new ArrayList<>();
-        for (String linea : lineas.subList(1, lineas.size())) {
-            Matcher matcher = CAMPO.matcher(linea);
-            List<String> fila = new ArrayList<>();
-            int posicion = 0;
-            while (posicion < linea.length() && matcher.find(posicion) && matcher.start() == posicion) {
-                fila.add(matcher.group(1).replace("\"\"", "\""));
-                posicion = matcher.end();
+    static List<List<String>> leer(Path ruta) throws IOException {
+        String texto = Files.readString(ruta, StandardCharsets.UTF_8);
+        List<List<String>> filas = new ArrayList<>();
+        List<String> fila = new ArrayList<>();
+        int i = 0;
+        while (i < texto.length()) {
+            StringBuilder campo = new StringBuilder();
+            if (texto.charAt(i) == '"') {
+                i++;
+                boolean cerrado = false;
+                while (i < texto.length()) {
+                    char letra = texto.charAt(i++);
+                    if (letra == '"') {
+                        if (i == texto.length() || texto.charAt(i) != '"') {
+                            cerrado = true;
+                            break;
+                        }
+                        i++;
+                    }
+                    campo.append(letra);
+                }
+                if (!cerrado) throw new IOException("Campo CSV sin comilla de cierre.");
+            } else {
+                while (i < texto.length() && ",\r\n".indexOf(texto.charAt(i)) < 0) {
+                    if (texto.charAt(i) == '"') throw new IOException("Comilla CSV fuera de lugar.");
+                    campo.append(texto.charAt(i++));
+                }
             }
-            if (posicion != linea.length() || fila.size() != columnas || linea.endsWith(",")) {
-                throw new IOException("Registro CSV incorrecto: " + ruta.getFileName());
+            fila.add(campo.toString());
+            if (i < texto.length() && texto.charAt(i) == ',') {
+                i++;
+                if (i == texto.length()) fila.add("");
+                else continue;
             }
-            registros.add(fila);
+            if (i < texto.length() && texto.charAt(i) == '\r') i++;
+            if (i < texto.length() && texto.charAt(i++) != '\n') {
+                throw new IOException("Separador CSV inválido.");
+            }
+            filas.add(fila);
+            fila = new ArrayList<>();
         }
-        return registros;
+        return filas;
     }
 
     static String fila(Object... valores) {
-        return String.join(",", Arrays.stream(valores).map(Object::toString)
-                .map(valor -> "\"" + valor.replace("\"", "\"\"") + "\"").toList());
+        StringJoiner campos = new StringJoiner(",");
+        for (Object valor : valores) {
+            String texto = valor.toString();
+            campos.add("\"" + texto.replace("\"", "\"\"") + "\"");
+        }
+        return campos.toString();
     }
 
-    /** Completa la escritura junto al archivo original antes de sustituirlo de forma atómica. */
-    static void guardar(Path ruta, String cabecera, List<String> filas) throws IOException {
-        Path temporal = Files.createTempFile(ruta.getParent(), "cine-", ".tmp");
+    static void guardar(Path ruta, List<String> filas) throws IOException {
+        guardar(ruta, filas, etapa -> {});
+    }
+
+    static void guardar(Path ruta, List<String> filas, ControlEscritura control) throws IOException {
+        Path temporal = Files.createTempFile(ruta.getParent(), "." + ruta.getFileName() + "-", ".tmp");
         try {
-            List<String> lineas = new ArrayList<>();
-            lineas.add(cabecera);
-            lineas.addAll(filas);
-            Files.write(temporal, lineas, StandardCharsets.UTF_8);
-            Files.move(temporal, ruta, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            try (var salida = Files.newBufferedWriter(temporal, StandardCharsets.UTF_8)) {
+                for (int i = 0; i < filas.size(); i++) {
+                    salida.write(filas.get(i));
+                    salida.newLine();
+                    if (i == 0) control.comprobar(false);
+                }
+            }
+            Instantanea.leer(temporal);
+            try (FileChannel canal = FileChannel.open(temporal, StandardOpenOption.WRITE)) {
+                canal.force(true);
+            }
+            control.comprobar(true);
+            try {
+                Files.move(temporal, ruta, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                throw new IOException("El directorio no permite reemplazo atómico. Revisa el montaje.", e);
+            } catch (IOException e) {
+                // Una respuesta ambigua se verifica mientras seguimos bajo el mismo bloqueo.
+                if (!Files.exists(ruta) || !Files.readString(ruta, StandardCharsets.UTF_8)
+                        .equals(String.join(System.lineSeparator(), filas) + System.lineSeparator())) throw e;
+            }
         } finally {
-            Files.deleteIfExists(temporal);
+            try {
+                Files.deleteIfExists(temporal);
+            } catch (IOException pendiente) {
+                // Se retirará al adquirir nuevamente exclusividad.
+            }
         }
     }
 }
