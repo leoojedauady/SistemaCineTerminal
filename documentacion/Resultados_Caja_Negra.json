@@ -1,0 +1,173 @@
+[
+  {
+    "id": "CP-01",
+    "requisitos": "RF-01, RF-02",
+    "pre": "Demo, sala con 32 lugares libres",
+    "entrada": "Cliente, cartelera, 99, 1, A1",
+    "esperado": "Cartelera, ID rechazado y mapa con [ ] y [*].",
+    "obtenido": "Viaje al cenote / 32 disponibles / La función no existe / [ ] / [*]",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-02",
+    "requisitos": "RF-03, RF-04, RF-05, RF-18, RNF-11",
+    "pre": "Demo sin ventas",
+    "entrada": "1, 1, 1, A1,B2, S",
+    "esperado": "Boleto emitido en cinco entradas, con dos asientos, total de $140.00.",
+    "obtenido": "BOLETO / Folio: 1 / Asiento A1 / Asiento B2 / IMPORTE TOTAL: $140.00",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-03",
+    "requisitos": "RF-03, RF-04, RNF-12",
+    "pre": "A1 vendido",
+    "entrada": "D9, B3,B3, A1, A2, N",
+    "esperado": "Rechaza fuera de rango, repetidos y ocupados. N deja intacto el CSV.",
+    "obtenido": "Asiento inválido / Hay asientos repetidos / está ocupado / No se registró ninguna compra. / CSV idéntico.",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-04",
+    "requisitos": "RF-06, RF-07, RNF-10",
+    "pre": "Demo con cuenta inicial",
+    "entrada": "Usuario inexistente, clave incorrecta, acceso válido, cerrar y elegir 9 como cliente",
+    "esperado": "Dos rechazos idénticos, un acceso y retorno al menú de cliente.",
+    "obtenido": "0. Cerrar sesión / Opción inválida. Elige 0 o 1.",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-05",
+    "requisitos": "RF-09, RF-20",
+    "pre": "Compra 1 guardada, ejecutar otro proceso",
+    "entrada": "Taquilla, consulta 1; consulta 999 y consulta X",
+    "esperado": "Compra vigente con fecha, asiento y precio. Folio inexistente y texto rechazados.",
+    "obtenido": "Fecha de compra: / Vigente / Asiento B2 / No existe una compra / Número inválido",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-06",
+    "requisitos": "RF-10, RF-16",
+    "pre": "Compra 1 con A1 y B2",
+    "entrada": "Taquilla, cancelar 1 con N, luego S, volver a cancelar y consultar mapa",
+    "esperado": "La cancelación libera dos asientos; la segunda se rechaza.",
+    "obtenido": "Folio 1 cancelado. Asientos liberados: A1, B2 / ya está cancelada / Ocupados: 0 | Disponibles: 32",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-07",
+    "requisitos": "RF-11, RF-12, RNF-09",
+    "pre": "Catálogo inicial",
+    "entrada": "Alta con comas y comillas, duraciones 1, 600, 601. Baja de 2 y alta de una función con 2.",
+    "esperado": "Dos altas, rechazo de 601, título conservado y baja que impide programar.",
+    "obtenido": "ID 2 / ID 3 / 1 a 600 / Película 2 inactiva / La película no está activa",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-08",
+    "requisitos": "RF-13, RF-14",
+    "pre": "Sala 1 y película 1 de 105 minutos",
+    "entrada": "Programar mañana 10:00, 10:30 y 11:45. Consultar mañana, 31/02 y 01/01/2000.",
+    "esperado": "Final 11:45, empalme rechazado, adyacente aceptado, consulta válida y errores en fechas.",
+    "obtenido": "Función 2 registrada / 11:45 / Empalme con la función 2 / Función 3 registrada / Boletos vendidos: 0 / Fecha u hora inválida / No hay funciones registradas",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-09",
+    "requisitos": "RF-08, RF-15, RF-16",
+    "pre": "Funciones mañana 2 y 3; función 1 con historial cancelado",
+    "entrada": "Vender A1 de función 2, intentar borrar 1 y 2, borrar 3, consultar ocupación 2.",
+    "esperado": "Venta futura, protección con historial de ambos estados; 3 eliminada y 1 ocupado.",
+    "obtenido": "Folio: 2 / tiene historial / Función 3 eliminada / Ocupados: 1 | Disponibles: 31",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-10",
+    "requisitos": "RF-19, RNF-08",
+    "pre": "Cuenta demo cargada",
+    "entrada": "Inspeccionar la fila trabajador del CSV y decodificar Base64",
+    "esperado": "Sal de al menos 16 bytes, hash presente y clave ausente.",
+    "obtenido": "Hash Base64 de 32 bytes, sal de 16 bytes y clave ausente del CSV.",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-11",
+    "requisitos": "RNF-09, RF-20",
+    "pre": "Copia de prueba del CSV válido",
+    "entrada": "Añadir tipo inválido e iniciar",
+    "esperado": "Error de estructura y CSV intacto.",
+    "obtenido": "CSV inválido / bytes intactos.",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-12",
+    "requisitos": "RNF-07, RNF-12, RNF-13, RNF-20",
+    "pre": "Menú principal accesible",
+    "entrada": "30 entradas inválidas, luego 0",
+    "esperado": "30 rechazos controlados y cierre normal.",
+    "obtenido": "30 rechazos, cierre normal al elegir 0 y líneas de máximo 80 caracteres.",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-13",
+    "requisitos": "RF-01, RNF-15",
+    "pre": "Dos CSV con carteleras distintas",
+    "entrada": "Cambiar ruta, después zona inválida y archivo inexistente",
+    "esperado": "Cartelera vacía del CSV alterno, errores de configuración y conservación de datos.",
+    "obtenido": "Zona inválida / CSV alterno aplicado; ruta inexistente rechazada.",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-14",
+    "requisitos": "RF-17, RNF-03, RNF-05",
+    "pre": "Cinco procesos por ronda, selección sin reservar",
+    "entrada": "Enviar S en las cinco terminales para el mismo asiento. Repetir con A1 a A5.",
+    "esperado": "Cada ronda produce una compra y cuatro rechazos al confirmar.",
+    "obtenido": "5 rondas con 1 boleto y 4 rechazos cada una. Cinco asientos distintos registrados.",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-15",
+    "requisitos": "RF-13, RNF-22",
+    "pre": "Dos terminales autenticadas",
+    "entrada": "Completar casi simultáneamente altas de 10:00 y 10:15 de la misma sala.",
+    "esperado": "Exactamente una de las funciones se registra.",
+    "obtenido": "Una alta, un rechazo de empalme y un único horario nuevo en el CSV.",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-16",
+    "requisitos": "RF-15, RF-18, RNF-22",
+    "pre": "Compra y eliminación detenidas en la confirmación",
+    "entrada": "Enviar S a la compra y a la eliminación de la misma función.",
+    "esperado": "Compra con su función o eliminación sin compra.",
+    "obtenido": "Ganó la compra. Función conservada y borrado rechazado.",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-17",
+    "requisitos": "RF-17, RF-18, RF-20",
+    "pre": "Dos procesos con el mismo CSV",
+    "entrada": "Preparar A1,A2,A3; vender A2 desde otro proceso; confirmar el grupo.",
+    "esperado": "Rechazo del grupo, consulta actualizada y un único asiento vendido.",
+    "obtenido": "A2 se vendió. La compra en grupo se rechazó sin reservar A1 ni A3.",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-18",
+    "requisitos": "RF-02, RF-03, RNF-13, RNF-20",
+    "pre": "CSV válido con 80 asientos y 20 columnas",
+    "entrada": "Abrir mapa, elegir D20 y responder N",
+    "esperado": "Selecciona el último lugar y ocupa hasta 80 columnas.",
+    "obtenido": "Mapa de 20 columnas con selección D20 y ancho máximo de 62 caracteres.",
+    "estado": "Aprobado"
+  },
+  {
+    "id": "CP-19",
+    "requisitos": "RF-04, RF-18",
+    "pre": "Función de hoy iniciada a medianoche",
+    "entrada": "Elegir A1 y confirmar",
+    "esperado": "Rechaza la función iniciada y el CSV queda idéntico.",
+    "obtenido": "La función ya comenzó / CSV idéntico.",
+    "estado": "Aprobado"
+  }
+]

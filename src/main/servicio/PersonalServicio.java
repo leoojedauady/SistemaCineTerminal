@@ -131,6 +131,16 @@ public final class PersonalServicio {
     }
 
     /**
+     * Cancela una compra completa.
+     * @param folio folio de la compra
+     * @return resultado de la operación
+     */
+    public Compra cancelar(long folio) {
+        exigirSesion();
+        return ventas.cancelar(folio);
+    }
+
+    /**
      * Da de baja una película.
      * @param id identificador del registro
      * @return resultado de la operación
